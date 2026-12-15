@@ -10,6 +10,7 @@ use OCP\IL10N;
 use OCP\L10N\IFactory as IL10NFactory;
 use OCP\IUserSession;
 use OCP\IGroupManager;
+use OCA\IntroVox\AuditLog\AuditLogger;
 use OCA\IntroVox\Media\MediaException;
 use OCA\IntroVox\Service\ChecklistService;
 use OCA\IntroVox\Service\DefaultStepsService;
@@ -32,6 +33,7 @@ class AdminController extends Controller {
     protected $mediaService;
     protected $tours;
     protected $checklist;
+    protected $auditLogger;
 
     // Language codes such as en or pt_BR. /D: without it, $ also matches
     // before a trailing newline, and "en\n" became an appconfig key of its own.
@@ -49,7 +51,8 @@ class AdminController extends Controller {
         StepValidator $stepValidator,
         MediaService $mediaService,
         TourRepository $tours,
-        ChecklistService $checklist
+        ChecklistService $checklist,
+        AuditLogger $auditLogger
     ) {
         parent::__construct($appName, $request);
         $this->config = $config;
@@ -64,6 +67,7 @@ class AdminController extends Controller {
         $this->mediaService = $mediaService;
         $this->tours = $tours;
         $this->checklist = $checklist;
+        $this->auditLogger = $auditLogger;
     }
 
     /**
@@ -653,6 +657,7 @@ class AdminController extends Controller {
             }
 
             $this->telemetryService->setEnabled($enabled);
+            $this->auditLogger->log('introvox.telemetry.toggled', $enabled ? 'Telemetry was turned on' : 'Telemetry was turned off', ['enabled' => (bool)$enabled]);
 
             return new JSONResponse([
                 'success' => true,
@@ -702,6 +707,7 @@ class AdminController extends Controller {
             }
 
             $success = $this->telemetryService->sendReport();
+            $this->auditLogger->log('introvox.telemetry.sent', $success ? 'A telemetry report was sent manually' : 'Sending a telemetry report manually failed', ['success' => $success]);
 
             // Restore original state
             if (!$wasEnabled) {

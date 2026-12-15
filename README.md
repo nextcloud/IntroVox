@@ -143,6 +143,18 @@ See [Tours](docs/admin/tours.md) for timing, share links, statistics and moving 
 - [Architecture Overview](docs/architecture/overview.md) - For architects and developers
 - [Installation](docs/deployment/installation.md) - App Store and manual install
 
+## Audit log
+
+IntroVox writes these admin actions to the admin audit log (app `admin_audit`); the operation id is passed on Nextcloud 36 and later.
+
+| Operation | When it is written |
+|---|---|
+| `introvox.tour.deleted` | An admin deleted a tour |
+| `introvox.tour.reshown` | An admin showed a tour again to everyone who saw it |
+| `introvox.telemetry.toggled` | An admin turned telemetry on or off |
+| `introvox.telemetry.sent` | An admin sent a telemetry report manually (with whether it succeeded) |
+| `introvox.license_key.updated` | An admin saved or cleared the license key |
+
 ## 🛠️ Development
 
 ```bash

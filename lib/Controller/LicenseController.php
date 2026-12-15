@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace OCA\IntroVox\Controller;
 
+use OCA\IntroVox\AuditLog\AuditLogger;
 use OCA\IntroVox\Service\LicenseService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -24,7 +25,8 @@ class LicenseController extends Controller {
         private LicenseService $licenseService,
         private IUserSession $userSession,
         private IGroupManager $groupManager,
-        private LoggerInterface $logger
+        private LoggerInterface $logger,
+        private AuditLogger $auditLogger,
     ) {
         parent::__construct($appName, $request);
     }
@@ -76,7 +78,8 @@ class LicenseController extends Controller {
             $licenseKey = $this->request->getParam('licenseKey', '');
             if ($licenseKey !== null) {
                 $this->licenseService->setLicenseKey((string)$licenseKey);
-                $this->logger->info('IntroVox Audit: License key updated by admin');
+                $cleared = trim((string)$licenseKey) === '';
+                $this->auditLogger->log('introvox.license_key.updated', $cleared ? 'The license key was cleared' : 'The license key was updated', ['cleared' => $cleared]);
             }
 
             return new DataResponse([

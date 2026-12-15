@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\IntroVox\Controller;
 
+use OCA\IntroVox\AuditLog\AuditLogger;
 use OCA\IntroVox\Media\MediaException;
 use OCA\IntroVox\Service\BuiltinTours;
 use OCA\IntroVox\Service\MediaService;
@@ -44,6 +45,7 @@ class ToursController extends Controller {
         private IGroupManager $groupManager,
         private INavigationManager $navigationManager,
         private IL10N $l10n,
+        private AuditLogger $auditLogger,
     ) {
         parent::__construct($appName, $request);
     }
@@ -115,6 +117,7 @@ class ToursController extends Controller {
         if (!$this->tours->delete($id)) {
             return new JSONResponse(['success' => false, 'error' => 'not_found'], Http::STATUS_NOT_FOUND);
         }
+        $this->auditLogger->log('introvox.tour.deleted', 'Tour %s was deleted', ['tour' => $id]);
         $this->mediaService->refreshAccess();
         return new JSONResponse(['success' => true]);
     }
@@ -130,6 +133,7 @@ class ToursController extends Controller {
         if ($tour === null) {
             return new JSONResponse(['success' => false, 'error' => 'not_found'], Http::STATUS_NOT_FOUND);
         }
+        $this->auditLogger->log('introvox.tour.reshown', 'Tour %s was shown again to everyone who saw it', ['tour' => $id]);
         return new JSONResponse(['success' => true, 'tour' => $this->describe($tour)]);
     }
 
